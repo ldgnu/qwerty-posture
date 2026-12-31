@@ -61,16 +61,19 @@ func TestBuildSummaryStatusAndWaybar(t *testing.T) {
 	}
 	compareWaybarGolden(t, "waybar-ok.json", rep.Waybar)
 
-	// warning sin findings => degraded + warn + ✓
+	// degraded con warnings/cobertura y sin findings => ok + ✓, warnings en tooltip
 	inWarn := baseInput(now)
 	inWarn.Warnings = []string{"algo degradado"}
+	inWarn.Coverage.Skipped = []model.Skipped{{Probe: "files.sudoers", Reason: "permission_denied", Path: "/etc/sudoers"}}
+	inWarn.Phases[0].Status = "degraded"
 	repWarn := report.Build(inWarn)
-	if repWarn.Status != "degraded" || repWarn.ExitCode != 0 || repWarn.Waybar.Class != "warn" {
-		t.Fatalf("report degradado: %+v", repWarn)
+	if repWarn.Status != "degraded" || repWarn.ExitCode != 0 || repWarn.Waybar.Class != "ok" || repWarn.Waybar.Text != "posture ✓" {
+		t.Fatalf("report degradado sin findings debía ser ok/✓: status=%s exit=%d waybar=%+v", repWarn.Status, repWarn.ExitCode, repWarn.Waybar)
 	}
 	if !strings.Contains(repWarn.Waybar.Tooltip, "algo degradado") {
 		t.Fatalf("tooltip sin warning: %q", repWarn.Waybar.Tooltip)
 	}
+	compareWaybarGolden(t, "waybar-ok.json", repWarn.Waybar)
 
 	// finding medio => warn, texto posture 1
 	inMed := baseInput(now)

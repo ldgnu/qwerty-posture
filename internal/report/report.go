@@ -166,10 +166,12 @@ func BuildWaybar(rep model.Report) model.Waybar {
 	} else if medOrLow > 0 {
 		text = fmt.Sprintf("posture %d", medOrLow)
 	}
+	// La class refleja sólo lo accionable (findings); warnings/cobertura
+	// incompleta/degradado van en el tooltip y en latest.md, no tiñen waybar.
 	class := "ok"
 	if highOrCrit > 0 || rep.Status == "error" {
 		class = "critical"
-	} else if medOrLow > 0 || rep.Summary.Degraded || rep.Status == "degraded" || len(rep.Warnings) > 0 || len(rep.Coverage.Skipped) > 0 {
+	} else if medOrLow > 0 {
 		class = "warn"
 	}
 
