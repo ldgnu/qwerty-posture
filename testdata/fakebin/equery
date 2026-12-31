@@ -1,16 +1,37 @@
 #!/bin/sh
 if [ "$1" = "list" ]; then
+  # gentoolkit 0.3+ requiere '*' como patrón posicional; sin él devuelve exit 2.
+  found_star=0
+  for a in "$@"; do
+    if [ "$a" = "*" ]; then found_star=1; fi
+  done
+  if [ "$found_star" != "1" ]; then
+    echo "Use '*' to check all installed packages" >&2
+    exit 2
+  fi
   if [ -n "${FAKE_EQUERY_LIST:-}" ]; then printf '%b' "$FAKE_EQUERY_LIST"; else printf 'app-misc/foo\nwww-client/firefox\n'; fi
   exit "${FAKE_EQUERY_LIST_EXIT:-0}"
 fi
 if [ "$1" = "check" ]; then
+  # gentoolkit actual no reconoce -q y devuelve exit 2.
+  for a in "$@"; do
+    if [ "$a" = "-q" ]; then
+      echo "!!! Module option -q not recognized" >&2
+      echo "!!! Default action for this module has changed in Gentoolkit 0.3." >&2
+      exit 2
+    fi
+  done
   if [ -n "${FAKE_EQUERY_SLEEP:-}" ]; then sleep "$FAKE_EQUERY_SLEEP"; fi
   echo " * Checking packages ..."
   if [ -n "${FAKE_EQUERY_MISMATCH:-}" ]; then
     oldifs=$IFS; IFS=';'
     for item in $FAKE_EQUERY_MISMATCH; do
       p=${item%%:*}; r=${item##*:}
-      if [ "$r" = "checksum" ]; then echo "!!! $p has incorrect MD5 checksum"; else echo "!!! $p has incorrect mtime"; fi
+      if [ "$r" = "checksum" ]; then
+        echo "!!! $p has incorrect MD5sum" >&2
+      else
+        echo "!!! $p has wrong mtime (is 1, should be 2)" >&2
+      fi
     done
     IFS=$oldifs
   fi

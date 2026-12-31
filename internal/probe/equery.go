@@ -17,8 +17,10 @@ import (
 const checkEquery = "gentoo.equery"
 
 var (
-	ansiRe         = regexp.MustCompile(`\x1b\[[0-9;]*m`)
-	equeryMismatch = regexp.MustCompile(`^\s*!!!\s+(\S+)\s+has incorrect (MD5 checksum|mtime)`)
+	ansiRe = regexp.MustCompile(`\x1b\[[0-9;]*m`)
+	// Acepta el formato viejo ("has incorrect MD5 checksum|mtime") y el de
+	// gentoolkit actual ("has incorrect MD5sum", "has wrong mtime (is ..., should be ...)").
+	equeryMismatch = regexp.MustCompile(`^\s*!!!\s+(\S+)\s+has\s+(.+)$`)
 )
 
 func Equery(c *Ctx) CheckResult {
@@ -53,7 +55,9 @@ func Equery(c *Ctx) CheckResult {
 	if ctx == nil {
 		ctx = context.Background()
 	}
-	listRes, err := guard.RunWithTimeout(ctx, c.Runner, 10*time.Second, "equery", "list", "-i", "-F", "$category/$name")
+	// gentoolkit 0.3+ exige el patrón posicional '*' para listar todo;
+	// sin él devuelve exit 2 ("Use '*' to check all installed packages").
+	listRes, err := guard.RunWithTimeout(ctx, c.Runner, 10*time.Second, "equery", "list", "-i", "-F", "$category/$name", "*")
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) || listRes.TimedOut {
 			res.Status = StatusTimeout
@@ -109,7 +113,8 @@ func Equery(c *Ctx) CheckResult {
 		if end > len(specs) {
 			end = len(specs)
 		}
-		args := append([]string{"check", "-q"}, specs[i:end]...)
+		// gentoolkit actual no reconoce -q (exit 2); invocamos check sin flags.
+		args := append([]string{"check"}, specs[i:end]...)
 		cr, err := c.Runner.Run(checkCtx, "equery", args...)
 		if err != nil {
 			if errors.Is(err, context.DeadlineExceeded) || errors.Is(checkCtx.Err(), context.DeadlineExceeded) || cr.TimedOut {
@@ -161,9 +166,15 @@ func parseEqueryCheck(out string, dst map[string]string) {
 			continue
 		}
 		p := m[1]
-		reason := "mtime"
-		if strings.Contains(m[2], "checksum") {
+		detail := strings.ToLower(m[2])
+		reason := ""
+		switch {
+		case strings.Contains(detail, "md5") || strings.Contains(detail, "checksum"):
 			reason = "checksum"
+		case strings.Contains(detail, "mtime"):
+			reason = "mtime"
+		default:
+			continue
 		}
 		if old, ok := dst[p]; ok && old == "checksum" {
 			continue

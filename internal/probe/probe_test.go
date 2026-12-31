@@ -364,28 +364,53 @@ func TestEqueryProbeParsingChunkingAndTimeout(t *testing.T) {
 	root := testutil.TempRoot(t, "endymion")
 	c := newCtx(t, root)
 	var checkCalls [][]string
+	var listCalls [][]string
 	runner := &testutil.FakeRunner{Handler: func(ctx context.Context, name string, args []string) (guard.Result, error) {
 		if len(args) > 0 && args[0] == "list" {
+			listCalls = append(listCalls, append([]string{}, args...))
+			// Reproducir gentoolkit 0.3+: sin '*' falla con exit 2.
+			hasStar := false
+			for _, a := range args {
+				if a == "*" {
+					hasStar = true
+				}
+			}
+			if !hasStar {
+				return guard.Result{Stderr: []byte("Use '*' to check all installed packages\n"), ExitCode: 2}, nil
+			}
 			return guard.Result{Stdout: []byte("app-misc/a\napp-misc/b\n")}, nil
 		}
 		checkCalls = append(checkCalls, append([]string{}, args...))
 		out := " * Checking ...\n\x1b[31m!!! /usr/bin/foo has incorrect mtime\x1b[0m\n!!! /usr/bin/foo has incorrect MD5 checksum\n!!! /usr/bin/bar has incorrect mtime\n * Checking done\n"
-		return guard.Result{Stdout: []byte(out)}, nil
+		errOut := "!!! /usr/bin/baz has incorrect MD5sum\n!!! /usr/bin/qux has wrong mtime (is 1, should be 2)\n"
+		return guard.Result{Stdout: []byte(out), Stderr: []byte(errOut)}, nil
 	}}
 	c.Runner = runner
 	res := probe.Equery(c)
-	if res.Status != probe.StatusOK || len(res.Items) != 2 {
+	if res.Status != probe.StatusOK || len(res.Items) != 4 {
 		t.Fatalf("items=%+v status=%s", res.Items, res.Status)
 	}
 	byKey := map[string]string{}
 	for _, it := range res.Items {
 		byKey[it.Key] = it.Meta["reason"]
 	}
-	if byKey["eq:/usr/bin/foo"] != "checksum" || byKey["eq:/usr/bin/bar"] != "mtime" {
+	if byKey["eq:/usr/bin/foo"] != "checksum" || byKey["eq:/usr/bin/bar"] != "mtime" ||
+		byKey["eq:/usr/bin/baz"] != "checksum" || byKey["eq:/usr/bin/qux"] != "mtime" {
 		t.Fatalf("parseo equery inesperado: %v", byKey)
 	}
 	if len(checkCalls) != 1 {
 		t.Fatalf("llamadas check=%d", len(checkCalls))
+	}
+	for _, a := range checkCalls[0] {
+		if a == "-q" {
+			t.Fatalf("equery check no debe usar -q (gentoolkit actual da exit 2): %v", checkCalls[0])
+		}
+	}
+	if len(listCalls) != 1 {
+		t.Fatalf("llamadas list=%d", len(listCalls))
+	}
+	if got := listCalls[0][len(listCalls[0])-1]; got != "*" {
+		t.Fatalf("equery list debe pasar '*' final (gentoolkit 0.3+), args=%v", listCalls[0])
 	}
 	// chunking > 150 specs
 	var list strings.Builder

@@ -165,6 +165,15 @@ func TestIntegrationEndymionBaselineHappyAndWaybar(t *testing.T) {
 	if len(rep.Findings) != 0 {
 		t.Fatalf("sin drift no debía haber findings: %+v", rep.Findings)
 	}
+	eqStatus := ""
+	for _, ch := range rep.Phases[0].Checks {
+		if ch.ID == "gentoo.equery" {
+			eqStatus = ch.Status
+		}
+	}
+	if eqStatus != "ok" {
+		t.Fatalf("gentoo.equery debía quedar ok con fakebin realista, fue %q: %+v", eqStatus, rep.Phases[0].Checks)
+	}
 	for _, p := range []struct {
 		name string
 		perm os.FileMode
