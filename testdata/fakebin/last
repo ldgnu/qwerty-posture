@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ -n "${FAKE_LAST_FILE:-}" ]; then cat "$FAKE_LAST_FILE"; exit 0; fi
+cat <<'LAST'
+ldgnu    tty1         Wed Dec 30 09:00:00 2026   still logged in
+reboot   system boot  Wed Dec 30 08:59:00 2026   still running
+wtmp begins Wed Dec 30 08:59:00 2026
+LAST
+exit 0

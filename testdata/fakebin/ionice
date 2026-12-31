@@ -1,0 +1,9 @@
+#!/bin/sh
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -c|-n) shift 2 ;;
+    -t|-s) shift ;;
+    *) break ;;
+  esac
+done
+exec "$@"

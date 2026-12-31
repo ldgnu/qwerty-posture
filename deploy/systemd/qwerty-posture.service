@@ -1,0 +1,29 @@
+[Unit]
+Description=qwerty-posture — chequeo de postura al arranque (read-only)
+Documentation=https://github.com/ldgnu/qwerty-posture
+After=local-fs.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__USER__
+Group=__USER__
+Environment=HOME=/home/__USER__
+Environment=XDG_DATA_HOME=/home/__USER__/.local/share
+Environment=XDG_CACHE_HOME=/home/__USER__/.cache
+ExecStart=/usr/local/bin/qwerty-posture check --no-notify --quiet
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/qwerty-posture %h/.cache/qwerty-posture
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+TimeoutStartSec=6min
+Nice=19
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

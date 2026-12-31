@@ -1,0 +1,10 @@
+#!/bin/sh
+if [ "${FAKE_LASTB_DENIED:-0}" = "1" ]; then
+  echo "lastb: Could not open /var/log/btmp: Permission denied" >&2
+  exit 1
+fi
+if [ -n "${FAKE_LASTB_FILE:-}" ]; then cat "$FAKE_LASTB_FILE"; exit 0; fi
+cat <<'LASTB'
+btmp begins Wed Dec 30 00:00:00 2026
+LASTB
+exit 0

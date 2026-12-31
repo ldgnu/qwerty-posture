@@ -1,0 +1,1 @@
+ldgnu ALL=(ALL) NOPASSWD: /usr/bin/systemctl status *

@@ -1,0 +1,19 @@
+#!/bin/sh
+if [ "$1" = "list" ]; then
+  if [ -n "${FAKE_EQUERY_LIST:-}" ]; then printf '%b' "$FAKE_EQUERY_LIST"; else printf 'app-misc/foo\nwww-client/firefox\n'; fi
+  exit "${FAKE_EQUERY_LIST_EXIT:-0}"
+fi
+if [ "$1" = "check" ]; then
+  if [ -n "${FAKE_EQUERY_SLEEP:-}" ]; then sleep "$FAKE_EQUERY_SLEEP"; fi
+  echo " * Checking packages ..."
+  if [ -n "${FAKE_EQUERY_MISMATCH:-}" ]; then
+    oldifs=$IFS; IFS=';'
+    for item in $FAKE_EQUERY_MISMATCH; do
+      p=${item%%:*}; r=${item##*:}
+      if [ "$r" = "checksum" ]; then echo "!!! $p has incorrect MD5 checksum"; else echo "!!! $p has incorrect mtime"; fi
+    done
+    IFS=$oldifs
+  fi
+  exit "${FAKE_EQUERY_EXIT:-0}"
+fi
+exit 0

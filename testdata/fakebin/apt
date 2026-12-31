@@ -1,0 +1,12 @@
+#!/bin/sh
+if [ "$1" = "list" ] && [ "$2" = "--upgradable" ]; then
+  if [ -n "${FAKE_APT_FILE:-}" ]; then cat "$FAKE_APT_FILE"; exit "${FAKE_APT_EXIT:-0}"; fi
+  cat <<'LIST'
+Listing...
+firefox/trixie-security 128.2 amd64 [upgradable from: 128.1]
+foo/trixie-updates 2.0 amd64 [upgradable from: 1.9]
+bar/trixie-security 1.1-2 amd64 [upgradable from: 1.1-1]
+LIST
+  exit 0
+fi
+exit 0

@@ -1,0 +1,4 @@
+#!/bin/sh
+log="${FAKE_NOTIFY_LOG:-/dev/null}"
+printf '%s\n' "$*" >> "$log"
+exit 0

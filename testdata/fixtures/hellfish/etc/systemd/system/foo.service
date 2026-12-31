@@ -1,0 +1,7 @@
+[Unit]
+Description=Servicio de ejemplo
+[Service]
+ExecStart=/usr/local/bin/foo --serve
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

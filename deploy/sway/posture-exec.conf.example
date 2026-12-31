@@ -1,0 +1,10 @@
+# Ejemplo de línea para la config de sway en endymion (el hook real vive en dotfiles-endymion).
+# Copiar/adaptar en ~/.config/sway/config (una sola vez al inicio de sesión):
+#   exec ~/.local/bin/qwerty-posture check --quiet
+#
+# Para probar manualmente desde la terminal de sway:
+#   ~/.local/bin/qwerty-posture check --no-network
+#   ~/.local/bin/qwerty-posture baseline   # primera vez / aceptar cambios
+#
+# Si preferís correrlo en cada reload del config, usar exec_always (no recomendado: escanea de nuevo).
+exec ~/.local/bin/qwerty-posture check --quiet

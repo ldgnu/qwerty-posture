@@ -1,0 +1,21 @@
+#!/bin/sh
+if [ "$1" = "-t" ]; then
+  if [ -n "${FAKE_GLSA_IDS:-}" ]; then
+    echo "This system is affected by the following GLSAs:"
+    oldifs=$IFS; IFS=','
+    for id in $FAKE_GLSA_IDS; do echo "GLSA-$id"; done
+    IFS=$oldifs
+  else
+    echo "This system is not affected by any of the following GLSAs."
+  fi
+  exit 0
+fi
+if [ "$1" = "-d" ]; then
+  if [ -n "${FAKE_GLSA_DUMP_FILE:-}" ]; then cat "$FAKE_GLSA_DUMP_FILE"; exit 0; fi
+  id=${2#GLSA-}
+  echo "GLSA $id"
+  echo "Affected packages: sys-apps/example"
+  echo "CVE-2024-0001"
+  exit 0
+fi
+exit 0

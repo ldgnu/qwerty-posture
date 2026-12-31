@@ -1,0 +1,4 @@
+#!/bin/sh
+if [ -n "${FAKE_DEBSECAN_FILE:-}" ]; then cat "$FAKE_DEBSECAN_FILE"; exit "${FAKE_DEBSECAN_EXIT:-0}"; fi
+printf 'CVE-2024-0001 libfoo1\nCVE-2024-0002 linux-image-amd64\nTEMP-1234-ABCD libbar2\n'
+exit 0

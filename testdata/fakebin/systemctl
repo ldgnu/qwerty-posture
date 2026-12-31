@@ -1,0 +1,4 @@
+#!/bin/sh
+log="${FAKE_SYSTEMCTL_LOG:-/dev/null}"
+printf '%s\n' "$*" >> "$log"
+exit 0

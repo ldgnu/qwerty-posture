@@ -1,0 +1,4 @@
+[Unit]
+Description=User timer demo
+[Service]
+ExecStart=/usr/bin/true

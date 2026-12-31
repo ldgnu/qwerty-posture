@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ -n "${FAKE_VULNFOX_SLEEP:-}" ]; then sleep "$FAKE_VULNFOX_SLEEP"; fi
+if [ "${FAKE_VULNFOX_FAIL:-0}" = "1" ]; then exit 1; fi
+if [ -n "${FAKE_VULNFOX_FILE:-}" ]; then cat "$FAKE_VULNFOX_FILE"; exit 0; fi
+printf '{"CVE-2024-0001":{"severity":"high","summary":"fake enrichment"}}\n'
+exit 0

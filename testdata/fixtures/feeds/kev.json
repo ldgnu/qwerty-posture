@@ -1,0 +1,11 @@
+{
+  "title": "CISA Known Exploited Vulnerabilities Catalog",
+  "catalogVersion": "2026.12.30",
+  "dateReleased": "2026-12-30T00:00:00Z",
+  "count": 3,
+  "vulnerabilities": [
+    {"cveID":"CVE-2024-0001","vendorProject":"Acme","product":"Widget","vulnerabilityName":"Widget RCE","dateAdded":"2024-02-01","dueDate":"2024-02-22","knownRansomwareCampaignUse":"Known","requiredAction":"Apply updates","notes":""},
+    {"cveID":"CVE-2024-9999","vendorProject":"Linux","product":"Kernel","vulnerabilityName":"Kernel LPE","dateAdded":"2024-03-10","dueDate":"2024-03-31","knownRansomwareCampaignUse":"Unknown","requiredAction":"Apply updates","notes":""},
+    {"cveID":"CVE-2023-1111","vendorProject":"Other","product":"Thing","vulnerabilityName":"Thing flaw","dateAdded":"2023-12-01","dueDate":"2023-12-22","knownRansomwareCampaignUse":"Unknown","requiredAction":"Apply updates","notes":""}
+  ]
+}

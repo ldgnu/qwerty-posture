@@ -1,0 +1,2 @@
+# backup nocturno
+30 3 * * * root /usr/local/bin/backup.sh

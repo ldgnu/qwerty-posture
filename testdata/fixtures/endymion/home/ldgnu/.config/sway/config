@@ -1,0 +1,3 @@
+set $mod Mod4
+include config.d/*
+exec_always swaybg -i /home/ldgnu/wall.jpg

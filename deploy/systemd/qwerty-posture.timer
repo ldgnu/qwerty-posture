@@ -1,0 +1,11 @@
+[Unit]
+Description=qwerty-posture — timer diario y al arranque
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1d
+Persistent=true
+Unit=qwerty-posture.service
+
+[Install]
+WantedBy=timers.target
