@@ -191,6 +191,21 @@ func TestSwayAutostartIncludesAndCycle(t *testing.T) {
 	}
 }
 
+func TestLDPreloadSymlinkEscapeSkipsWithoutReadingHost(t *testing.T) {
+	root := testutil.TempRoot(t, "symlink-escape")
+	c := newCtx(t, root)
+	res := probe.LDPreload(c)
+	if len(res.Items) != 0 || len(res.Direct) != 0 {
+		t.Fatalf("symlink fuera del root no debe leerse: items=%+v direct=%+v", res.Items, res.Direct)
+	}
+	if len(res.Skipped) == 0 || res.Skipped[0].Reason != probe.StatusPermissionDenied {
+		t.Fatalf("debía registrar coverage permission_denied: %+v", res.Skipped)
+	}
+	if len(res.Warnings) == 0 {
+		t.Fatal("debía emitir aviso de permiso/skip")
+	}
+}
+
 func TestLDPreloadDirectFinding(t *testing.T) {
 	root := t.TempDir()
 	_ = os.MkdirAll(filepath.Join(root, "etc"), 0o755)

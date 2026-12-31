@@ -39,7 +39,6 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	if code, ok := parseFlags(fs, args, stderr); !ok {
 		return code
 	}
-	_ = noNice
 	if *phaseTimeout < 0 {
 		fmt.Fprintln(stderr, "qwerty-posture: --phase-timeout no puede ser negativo")
 		return 1
@@ -47,6 +46,9 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	if *equeryTimeout <= 0 || *equeryTimeout > guard.MaxEqueryTimeout {
 		fmt.Fprintf(stderr, "qwerty-posture: --equery-timeout debe estar entre 1ms y %s\n", guard.MaxEqueryTimeout)
 		return 1
+	}
+	if !*noNice {
+		_ = guard.SetNice19()
 	}
 	e, err := env.New(env.Options{Root: *root, DataDir: *dataDir, CacheDir: *cacheDir})
 	if err != nil {

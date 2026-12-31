@@ -97,7 +97,9 @@ func Logins(c *Ctx) CheckResult {
 	} else {
 		bRes, bErr, bTimedOut := runLastWithFallback(c, ctx, "lastb")
 		combinedErr := strings.ToLower(string(bRes.Stderr))
-		permissionProblem := strings.Contains(combinedErr, "could not open") || strings.Contains(combinedErr, "permission denied") || errors.Is(bErr, context.DeadlineExceeded) == false && bErr != nil && isPermission(bErr)
+		permissionProblem := strings.Contains(combinedErr, "could not open") ||
+			strings.Contains(combinedErr, "permission denied") ||
+			(bErr != nil && !errors.Is(bErr, context.DeadlineExceeded) && isPermission(bErr))
 		if bTimedOut || errors.Is(bErr, context.DeadlineExceeded) {
 			res.AddSkipped(StatusTimeout, "", "lastb")
 			res.AddWarning("system.logins: timeout en lastb")
